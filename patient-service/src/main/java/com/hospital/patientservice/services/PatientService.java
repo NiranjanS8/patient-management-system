@@ -1,6 +1,7 @@
 package com.hospital.patientservice.services;
 
 import com.hospital.patientservice.dto.PatientResponseDTO;
+import com.hospital.patientservice.mapper.PatientMapper;
 import com.hospital.patientservice.model.Patient;
 import com.hospital.patientservice.repository.PatientRepo;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,11 @@ public class PatientService {
     public List<PatientResponseDTO> getPatients(){
 
         List<Patient> patients = patientRepo.findAll();
+
+        List<PatientResponseDTO> patientResponseDTOS =
+                patients.stream().map(PatientMapper::toDTO).toList();
+
+        return patientResponseDTOS;
 
     }
 

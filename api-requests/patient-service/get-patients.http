@@ -1,0 +1,15 @@
+
+### Request to get all patients
+GET http://localhost:9090/v1/patients
+
+### Create new patient
+POST http://localhost:9090/v1/patients
+Content-Type: application/json
+
+{
+  "name": "Rahul Sharma",
+  "email": "rahul@example.com",
+  "address": "Bangalore",
+  "dateOfBirth": "1990-05-12",
+  "registeredDate": "2024-01-10"
+}

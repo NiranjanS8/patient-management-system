@@ -3,6 +3,7 @@ package com.hospital.patientservice.services;
 import com.hospital.patientservice.dto.PatientRequestDTO;
 import com.hospital.patientservice.dto.PatientResponseDTO;
 import com.hospital.patientservice.exceptions.EmailAlreadyExistsException;
+import com.hospital.patientservice.exceptions.PatientNotFoundException;
 import com.hospital.patientservice.mapper.PatientMapper;
 import com.hospital.patientservice.model.Patient;
 import com.hospital.patientservice.repository.PatientRepo;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class PatientService {
@@ -45,6 +47,23 @@ public class PatientService {
         return  PatientMapper.toDTO(newPatient);
     }
 
+    public PatientResponseDTO updatePatient(UUID id, PatientRequestDTO patientRequestDTO){
+        Patient patient = patientRepo.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not fount with ID: "+ id));
+
+        if(patientRepo.existsByEmail(patientRequestDTO.getEmail())){
+            throw new EmailAlreadyExistsException("A patient with "
+                    + patientRequestDTO.getEmail() + " mail already exists");
+        }
+
+        patient.setName(patientRequestDTO.getName());
+        patient.setAddress(patientRequestDTO.getAddress());
+        patient.setEmail(patientRequestDTO.getEmail());
+        patient.setDateOfBirth(patientRequestDTO.getDateOfBirth());
+
+        Patient updatedPatient = patientRepo.save(patient);
+
+        return PatientMapper.toDTO(updatedPatient);
+    }
 
 
 }

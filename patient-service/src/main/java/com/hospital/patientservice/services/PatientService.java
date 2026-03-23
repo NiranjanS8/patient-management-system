@@ -50,7 +50,7 @@ public class PatientService {
     public PatientResponseDTO updatePatient(UUID id, PatientRequestDTO patientRequestDTO){
         Patient patient = patientRepo.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not fount with ID: "+ id));
 
-        if(patientRepo.existsByEmail(patientRequestDTO.getEmail())){
+        if(patientRepo.existsByEmailAndIdNot(patientRequestDTO.getEmail(), id)){
             throw new EmailAlreadyExistsException("A patient with "
                     + patientRequestDTO.getEmail() + " mail already exists");
         }

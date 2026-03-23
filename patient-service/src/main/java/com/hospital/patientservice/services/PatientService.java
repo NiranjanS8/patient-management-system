@@ -7,7 +7,6 @@ import com.hospital.patientservice.exceptions.PatientNotFoundException;
 import com.hospital.patientservice.mapper.PatientMapper;
 import com.hospital.patientservice.model.Patient;
 import com.hospital.patientservice.repository.PatientRepo;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -48,7 +47,7 @@ public class PatientService {
     }
 
     public PatientResponseDTO updatePatient(UUID id, PatientRequestDTO patientRequestDTO){
-        Patient patient = patientRepo.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not fount with ID: "+ id));
+        Patient patient = patientRepo.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not found with ID: "+ id));
 
         if(patientRepo.existsByEmailAndIdNot(patientRequestDTO.getEmail(), id)){
             throw new EmailAlreadyExistsException("A patient with "
@@ -64,6 +63,13 @@ public class PatientService {
 
         return PatientMapper.toDTO(updatedPatient);
     }
+    public void deletePatient(UUID id){
+        Patient patient = patientRepo.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not found with ID: "+ id));
+
+        patientRepo.deleteById(id);
+    }
+
+
 
 
 }

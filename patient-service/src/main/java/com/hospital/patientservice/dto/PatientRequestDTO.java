@@ -26,6 +26,6 @@ public class PatientRequestDTO {
     @NotNull( message = "Date of birth is required")
     private LocalDate dateOfBirth;
 
-    @NotBlank(groups = CreatePatientValidationGroup.class, message = "Registered date is required")
+    @NotNull(groups = CreatePatientValidationGroup.class, message = "Registered date is required")
     private LocalDate registeredDate;
 }

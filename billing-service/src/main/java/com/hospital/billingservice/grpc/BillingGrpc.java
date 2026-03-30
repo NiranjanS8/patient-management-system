@@ -28,5 +28,6 @@ public class BillingGrpc extends BillingServiceGrpc.BillingServiceImplBase {
 
         responseStreamObserver.onNext(response);
         responseStreamObserver.onCompleted();
+        log.info("BillingAccountRequest resolved");
     }
 }

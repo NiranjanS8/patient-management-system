@@ -4,6 +4,7 @@ import com.hospital.patientservice.dto.PatientRequestDTO;
 import com.hospital.patientservice.dto.PatientResponseDTO;
 import com.hospital.patientservice.exceptions.EmailAlreadyExistsException;
 import com.hospital.patientservice.exceptions.PatientNotFoundException;
+import com.hospital.patientservice.grpc.BillingServiceGrpcClient;
 import com.hospital.patientservice.mapper.PatientMapper;
 import com.hospital.patientservice.model.Patient;
 import com.hospital.patientservice.repository.PatientRepo;
@@ -16,10 +17,14 @@ import java.util.UUID;
 public class PatientService {
 
     private final PatientRepo patientRepo;
+    private final BillingServiceGrpcClient billingServiceGrpcClient;
 
-    public PatientService(PatientRepo patientRepo) {
+    public PatientService(PatientRepo patientRepo, BillingServiceGrpcClient billingServiceGrpcClient) {
         this.patientRepo = patientRepo;
+        this.billingServiceGrpcClient = billingServiceGrpcClient;
     }
+
+
 
     public List<PatientResponseDTO> getPatients(){
 
@@ -42,6 +47,9 @@ public class PatientService {
         Patient newPatient = patientRepo.save(
                 PatientMapper.toModel(patientRequestDTO)
         );
+
+        billingServiceGrpcClient.createBillingAccount(newPatient.getId().toString(), newPatient.getName(), newPatient.getEmail());
+
 
         return  PatientMapper.toDTO(newPatient);
     }
@@ -68,6 +76,8 @@ public class PatientService {
 
         patientRepo.deleteById(id);
     }
+
+
 
 
 

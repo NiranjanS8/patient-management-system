@@ -5,23 +5,28 @@ import com.hospital.patientservice.dto.PatientResponseDTO;
 import com.hospital.patientservice.exceptions.EmailAlreadyExistsException;
 import com.hospital.patientservice.exceptions.PatientNotFoundException;
 import com.hospital.patientservice.grpc.BillingServiceGrpcClient;
+import com.hospital.patientservice.kafka.KafkaProducer;
 import com.hospital.patientservice.mapper.PatientMapper;
 import com.hospital.patientservice.model.Patient;
 import com.hospital.patientservice.repository.PatientRepo;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class PatientService {
 
     private final PatientRepo patientRepo;
     private final BillingServiceGrpcClient billingServiceGrpcClient;
+    private final KafkaProducer kafkaProducer;
 
-    public PatientService(PatientRepo patientRepo, BillingServiceGrpcClient billingServiceGrpcClient) {
+    public PatientService(PatientRepo patientRepo, BillingServiceGrpcClient billingServiceGrpcClient, KafkaProducer kafkaProducer) {
         this.patientRepo = patientRepo;
         this.billingServiceGrpcClient = billingServiceGrpcClient;
+        this.kafkaProducer = kafkaProducer;
     }
 
 
@@ -50,6 +55,9 @@ public class PatientService {
 
         billingServiceGrpcClient.createBillingAccount(newPatient.getId().toString(), newPatient.getName(), newPatient.getEmail());
 
+        log.info("Inside create patient");
+
+        kafkaProducer.sendEvent(newPatient);
 
         return  PatientMapper.toDTO(newPatient);
     }
